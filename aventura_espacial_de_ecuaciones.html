@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Espacial: El Misterio de la X</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka y Nunito para tipografía amigable y legible para niños -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para celebración final -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Estilos personalizados para la experiencia lúdica */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #312e81 45%, #1e1b4b 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Fondo de estrellas animadas */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fde047, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #38bdf8, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 160px 120px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 230px 80px, #f472b6, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 250px 250px;
+            animation: twinkle 6s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Animación de flotación para mascotas y planetas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        /* Animación de rebote suave */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.03); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Botones estilo arcade 3D */
+        .btn-3d {
+            transition: all 0.12s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        /* Quitar flechas de input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Sacudida suave al fallar */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex items-center justify-center p-3 sm:p-6 relative">
+
+    <!-- Fondo estrellado -->
+    <div class="stars-bg"></div>
+
+    <!-- Contenedor Principal -->
+    <main class="relative z-10 w-full max-w-3xl">
+        
+        <!-- Barra Superior de Control (Audio y Voz) -->
+        <header class="flex justify-between items-center mb-4 px-2">
+            <div class="flex items-center gap-2 bg-white/15 backdrop-blur-md px-4 py-2 rounded-full border border-white/20 text-white">
+                <span class="text-xl">🚀</span>
+                <span class="font-display font-semibold text-sm sm:text-base tracking-wide">Misión Matemática 3°</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="toggle-sound-btn" onclick="toggleSound()" title="Activar/Desactivar sonidos"
+                    class="bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold p-2.5 sm:px-4 sm:py-2 rounded-full shadow-lg flex items-center gap-1.5 transition transform hover:scale-105 cursor-pointer">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                    <span class="hidden sm:inline text-sm">Sonidos</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 1: BIENVENIDA Y REGISTRO          -->
+        <!-- ========================================== -->
+        <section id="welcome-screen" class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 p-6 sm:p-10 text-center pop-in">
+            <!-- Ilustración SVG de Cohete y Alien Amigable -->
+            <div class="flex justify-center mb-4">
+                <div class="animate-float bg-indigo-100 p-4 rounded-full border-4 border-indigo-200 shadow-inner">
+                    <svg class="w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Planeta fondo -->
+                        <circle cx="60" cy="60" r="50" fill="#E0E7FF"/>
+                        <!-- Cuerpo Cohete -->
+                        <path d="M60 15C42 35 40 65 42 82H78C80 65 78 35 60 15Z" fill="#F43F5E" stroke="#881337" stroke-width="3"/>
+                        <!-- Punta Cohete -->
+                        <path d="M60 15C52 24 48 33 46 40H74C72 33 68 24 60 15Z" fill="#FBBF24" stroke="#881337" stroke-width="3"/>
+                        <!-- Aletas -->
+                        <path d="M42 65L26 85L42 82V65Z" fill="#38BDF8" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M78 65L94 85L78 82V65Z" fill="#38BDF8" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+                        <!-- Ventana con X -->
+                        <circle cx="60" cy="56" r="14" fill="#FEF08A" stroke="#881337" stroke-width="3"/>
+                        <text x="60" y="63" text-anchor="middle" fill="#1E1B4B" font-family="Fredoka, sans-serif" font-weight="bold" font-size="20">X</text>
+                        <!-- Fuego -->
+                        <path d="M50 82L60 105L70 82H50Z" fill="#F97316"/>
+                        <path d="M54 82L60 96L66 82H54Z" fill="#FDE047"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="inline-flex items-center gap-2 bg-purple-100 text-purple-800 font-bold px-4 py-1.5 rounded-full text-sm mb-3">
+                <span>✨ ¡Hola, Explorador/a! ✨</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold text-indigo-900 mb-3 leading-tight">
+                El Misterio de la <span class="text-rose-500 bg-rose-100 px-3 py-0.5 rounded-2xl border-2 border-rose-300 inline-block transform -rotate-3">X</span>
+            </h1>
+
+            <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-6 leading-relaxed">
+                ¡Bienvenido a nuestra nave espacial! En el universo matemático, la letra <strong class="text-rose-600">X</strong> es un número secreto escondido. ¿Nos ayudas a descubrir cuánto vale en <strong>5 misiones espaciales</strong>?
+            </p>
+
+            <!-- Botón escuchar bienvenida -->
+            <div class="mb-6">
+                <button onclick="speakWelcome()" class="inline-flex items-center gap-2 bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold px-4 py-2 rounded-2xl border-2 border-sky-300 transition cursor-pointer">
+                    <span>🗣️</span>
+                    <span>Escuchar instrucciones</span>
+                </button>
+            </div>
+
+            <!-- Formulario de Nombre -->
+            <form id="start-form" onsubmit="startGame(event)" class="max-w-md mx-auto bg-indigo-50 p-5 sm:p-6 rounded-2xl border-2 border-indigo-200">
+                <label for="player-name" class="block text-indigo-950 font-display font-bold text-lg sm:text-xl mb-2">
+                    🧑‍🚀 ¿Cómo te llamas, Cadete?
+                </label>
+                <input type="text" id="player-name" required maxlength="20" placeholder="Escribe tu nombre aquí..."
+                    class="w-full text-center text-xl font-bold text-indigo-900 bg-white border-3 border-indigo-300 focus:border-rose-500 focus:outline-none rounded-2xl py-3 px-4 mb-2 shadow-inner">
+                <p id="name-error" class="text-rose-600 font-bold text-sm hidden mb-2">¡Por favor escribe tu nombre para despegar!</p>
+                
+                <button type="submit"
+                    class="w-full mt-3 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-display font-bold text-xl sm:text-2xl py-4 px-6 rounded-2xl btn-3d cursor-pointer flex items-center justify-center gap-2">
+                    <span>¡Despegar a la Misión!</span>
+                    <span>🚀</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 2: JUEGO / EJERCICIOS (1 AL 5)    -->
+        <!-- ========================================== -->
+        <section id="game-screen" class="hidden bg-white rounded-3xl shadow-2xl border-4 border-sky-300 p-5 sm:p-8 pop-in">
+            
+            <!-- Cabecera del Estudiante, Progreso y Puntos -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-2xl">
+                        🧑‍🚀
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cadete Espacial</p>
+                        <p id="display-name" class="font-display font-bold text-lg text-indigo-900 leading-none">Nombre</p>
+                    </div>
+                </div>
+
+                <!-- Barra de progreso de 5 estrellas/pasos -->
+                <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 px-3 py-2 rounded-2xl" id="progress-stars">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+
+                <!-- Marcador de Puntos -->
+                <div class="bg-amber-400/20 border-2 border-amber-400 px-4 py-1.5 rounded-2xl flex items-center gap-2">
+                    <span class="text-xl">⭐</span>
+                    <div>
+                        <span class="text-xs font-bold text-amber-800 block leading-none">Puntos</span>
+                        <span id="score-display" class="font-display font-bold text-xl text-amber-900 leading-none">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Etiqueta de Nivel y Botón de Voz -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span id="level-badge" class="bg-purple-100 text-purple-800 font-display font-bold px-4 py-1.5 rounded-full text-sm sm:text-base border border-purple-200">
+                    Planeta 1 de 5 • Nivel Muy Sencillo
+                </span>
+
+                <button onclick="speakCurrentExercise()"
+                    class="bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-4 py-2 rounded-2xl border-2 border-sky-300 flex items-center gap-2 transition cursor-pointer text-sm sm:text-base">
+                    <span>🔊</span>
+                    <span>Leer ejercicio</span>
+                </button>
+            </div>
+
+            <!-- Historia / Contexto del Ejercicio -->
+            <div class="bg-indigo-50/80 border-2 border-indigo-100 rounded-2xl p-4 mb-5 flex items-start gap-3">
+                <span id="story-emoji" class="text-3xl sm:text-4xl mt-0.5">🛸</span>
+                <div>
+                    <p id="story-text" class="text-indigo-950 font-semibold text-base sm:text-lg leading-snug">
+                        Cargando misión...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tarjeta Principal de la Ecuación -->
+            <div id="equation-box" class="bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-4 border-amber-300 rounded-3xl p-6 sm:p-8 text-center mb-5 shadow-inner relative transition-colors duration-500">
+                <p class="text-sm font-bold text-amber-700 uppercase tracking-wider mb-2">Encuentra el valor de X</p>
+                
+                <!-- Ecuación Grande -->
+                <div id="equation-display" class="font-display font-bold text-4xl sm:text-6xl text-indigo-950 tracking-wider my-3 flex items-center justify-center flex-wrap gap-2">
+                    <!-- Ej: X + 3 = 7 -->
+                </div>
+
+                <!-- Ayuda Visual Opcional / Pista Interactiva -->
+                <div id="hint-container" class="hidden mt-5 pt-4 border-t-2 border-amber-200 text-left bg-white/90 rounded-2xl p-4 pop-in">
+                    <div class="flex items-center gap-2 text-amber-800 font-display font-bold text-base sm:text-lg mb-2">
+                        <span>💡</span>
+                        <span>Pista de la Computadora Espacial:</span>
+                    </div>
+                    <p id="hint-text" class="text-slate-700 text-sm sm:text-base mb-3 leading-relaxed"></p>
+                    <!-- Representación visual con bloques/objetos -->
+                    <div id="visual-aid" class="bg-indigo-50 rounded-xl p-3 border border-indigo-200 flex flex-wrap items-center justify-center gap-2 text-lg font-bold text-indigo-900">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zona de Respuesta del Estudiante -->
+            <div class="max-w-lg mx-auto">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
+                    <label for="answer-input" class="font-display font-bold text-2xl sm:text-3xl text-rose-600 bg-rose-50 px-4 py-2 rounded-2xl border-2 border-rose-200">
+                        X =
+                    </label>
+                    <input type="number" id="answer-input" inputmode="numeric" placeholder="?"
+                        onkeydown="if(event.key === 'Enter') checkAnswer()"
+                        class="w-36 sm:w-40 text-center font-display font-bold text-3xl sm:text-4xl text-indigo-950 bg-slate-50 border-4 border-indigo-300 focus:border-emerald-500 focus:bg-white focus:outline-none rounded-2xl py-3 px-4 shadow-inner">
+                    
+                    <button id="check-btn" onclick="checkAnswer()"
+                        class="w-full sm:w-auto bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-500 hover:to-green-600 text-white font-display font-bold text-xl px-7 py-4 rounded-2xl btn-3d cursor-pointer flex items-center justify-center gap-2">
+                        <span>¡Comprobar!</span>
+                        <span>✅</span>
+                    </button>
+                </div>
+
+                <!-- Teclado Numérico Lúdico y Táctil para Niños -->
+                <div id="numpad" class="grid grid-cols-6 gap-2 max-w-md mx-auto mb-4 bg-indigo-50/80 p-3 rounded-2xl border-2 border-indigo-100">
+                    <button type="button" onclick="appendDigit('1')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">1</button>
+                    <button type="button" onclick="appendDigit('2')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">2</button>
+                    <button type="button" onclick="appendDigit('3')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">3</button>
+                    <button type="button" onclick="appendDigit('4')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">4</button>
+                    <button type="button" onclick="appendDigit('5')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">5</button>
+                    <button type="button" onclick="clearDigit()" title="Borrar número" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-display font-bold text-lg py-2.5 rounded-xl border-2 border-rose-300 shadow-xs active:scale-95 transition cursor-pointer">⌫</button>
+                    <button type="button" onclick="appendDigit('6')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">6</button>
+                    <button type="button" onclick="appendDigit('7')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">7</button>
+                    <button type="button" onclick="appendDigit('8')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">8</button>
+                    <button type="button" onclick="appendDigit('9')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">9</button>
+                    <button type="button" onclick="appendDigit('0')" class="bg-white hover:bg-sky-100 text-indigo-900 font-display font-bold text-xl py-2.5 rounded-xl border-2 border-indigo-200 shadow-xs active:scale-95 transition cursor-pointer">0</button>
+                    <button type="button" onclick="clearAllDigits()" title="Limpiar todo" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-display font-bold text-sm py-2.5 rounded-xl border-2 border-amber-300 shadow-xs active:scale-95 transition cursor-pointer">C</button>
+                </div>
+
+                <!-- Botón de Pista -->
+                <div class="text-center mb-4">
+                    <button id="hint-btn" onclick="showHint()"
+                        class="inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-5 py-2.5 rounded-2xl border-2 border-amber-300 transition cursor-pointer text-sm sm:text-base">
+                        <span>💡</span>
+                        <span>¿Necesitas una pista visual?</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Caja de Retroalimentación Educativa -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-3 text-center pop-in mt-2">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-2">
+                    <span id="feedback-emoji" class="text-4xl">🎉</span>
+                    <h3 id="feedback-title" class="font-display font-bold text-xl sm:text-2xl">¡Excelente trabajo!</h3>
+                </div>
+                <p id="feedback-message" class="text-base sm:text-lg font-semibold mb-4"></p>
+                
+                <button id="next-btn" onclick="nextExercise()"
+                    class="hidden mx-auto bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-display font-bold text-lg sm:text-xl px-8 py-3.5 rounded-2xl btn-3d cursor-pointer flex items-center justify-center gap-2">
+                    <span id="next-btn-text">Siguiente Planeta</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 3: RESULTADOS FINALES Y MEDALLA   -->
+        <!-- ========================================== -->
+        <section id="results-screen" class="hidden bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-10 text-center pop-in">
+            
+            <!-- Medalla / Trofeo -->
+            <div class="flex justify-center mb-4">
+                <div id="medal-container" class="animate-float bg-gradient-to-b from-amber-100 to-yellow-200 p-5 rounded-full border-4 border-amber-400 shadow-lg">
+                    <span id="final-medal-emoji" class="text-6xl sm:text-7xl block">🏆</span>
+                </div>
+            </div>
+
+            <span id="final-rank-badge" class="inline-block bg-amber-100 text-amber-900 font-display font-bold px-4 py-1.5 rounded-full text-sm sm:text-base border border-amber-300 mb-2">
+                ¡Comandante Supremo de las Ecuaciones!
+            </span>
+
+            <h2 class="text-3xl sm:text-4xl font-bold text-indigo-950 mb-2">
+                ¡Misión Cumplida, <span id="final-player-name" class="text-rose-500">Cadete</span>!
+            </h2>
+
+            <p id="final-message" class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-6">
+                Has recorrido los 5 planetas y resolviste todos los misterios de la X.
+            </p>
+
+            <!-- Tarjetas de Estadísticas -->
+            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-6">
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-indigo-500 uppercase">Puntaje Final</p>
+                    <p id="final-score" class="font-display font-bold text-3xl sm:text-4xl text-indigo-900">100 pts</p>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-emerald-600 uppercase">Aciertos</p>
+                    <p id="final-correct-count" class="font-display font-bold text-3xl sm:text-4xl text-emerald-800">5 / 5</p>
+                </div>
+            </div>
+
+            <!-- Resumen de las 5 Ecuaciones -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 mb-6 text-left max-w-xl mx-auto">
+                <h3 class="font-display font-bold text-lg text-slate-800 mb-3 flex items-center gap-2">
+                    <span>📋</span>
+                    <span>Bitácora de tu Viaje Espacial:</span>
+                </h3>
+                <ul id="summary-list" class="space-y-2.5">
+                    <!-- Generado por JS -->
+                </ul>
+            </div>
+
+            <!-- Botones de Acción Final -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="speakFinalResults()"
+                    class="w-full sm:w-auto bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold px-6 py-4 rounded-2xl border-2 border-sky-300 flex items-center justify-center gap-2 transition cursor-pointer">
+                    <span>🔊</span>
+                    <span>Escuchar felicitación</span>
+                </button>
+
+                <button onclick="restartGame()"
+                    class="w-full sm:w-auto bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-display font-bold text-xl px-8 py-4 rounded-2xl btn-3d cursor-pointer flex items-center justify-center gap-2">
+                    <span>🔄</span>
+                    <span>Jugar otra vez (Nuevos retos)</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        // ==========================================
+        const state = {
+            playerName: '',
+            currentIndex: 0,
+            score: 0,
+            soundEnabled: true,
+            exercises: [],
+            history: [],
+            attemptsCurrent: 0,
+            hintUsedCurrent: false,
+            solvedCurrent: false
+        };
+
+        // ==========================================
+        // SINTETIZADOR DE SONIDOS (WEB AUDIO API)
+        // ==========================================
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.2) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTimeOffset);
+                
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime + startTimeOffset);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startTimeOffset + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(audioCtx.currentTime + startTimeOffset);
+                osc.stop(audioCtx.currentTime + startTimeOffset + duration);
+            } catch (e) {
+                console.warn('Audio no disponible:', e);
+            }
+        }
+
+        function playSuccessSound() {
+            // Arpegio alegre ascendente (Do - Mi - Sol - Do)
+            playTone(523.25, 'triangle', 0.18, 0.00, 0.25);
+            playTone(659.25, 'triangle', 0.18, 0.10, 0.25);
+            playTone(783.99, 'triangle', 0.18, 0.20, 0.25);
+            playTone(1046.50, 'sine', 0.40, 0.30, 0.30);
+        }
+
+        function playErrorSound() {
+            // Sonido suave de "inténtalo de nuevo"
+            playTone(300, 'sine', 0.2, 0.00, 0.2);
+            playTone(240, 'sine', 0.3, 0.15, 0.2);
+        }
+
+        function playClickSound() {
+            playTone(600, 'sine', 0.08, 0, 0.12);
+        }
+
+        function playFanfareSound() {
+            // Fanfarria de victoria final
+            const notes = [523.25, 523.25, 523.25, 659.25, 783.99, 659.25, 1046.50];
+            const times = [0, 0.12, 0.24, 0.36, 0.52, 0.68, 0.84];
+            const durs  = [0.1, 0.1, 0.1, 0.14, 0.14, 0.14, 0.5];
+            notes.forEach((n, i) => playTone(n, 'triangle', durs[i], times[i], 0.25));
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playClickSound();
+        }
+
+        // ==========================================
+        // SÍNTESIS DE VOZ EN ESPAÑOL (SPEECH API)
+        // ==========================================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel(); // Detener lectura anterior
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.95; // Velocidad ligeramente pausada para niños
+            utterance.pitch = 1.1; // Tono amigable
+
+            // Buscar una voz en español si está disponible
+            const voices = window.speechSynthesis.getVoices();
+            const spanishVoice = voices.find(v => v.lang.startsWith('es'));
+            if (spanishVoice) {
+                utterance.voice = spanishVoice;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakWelcome() {
+            playClickSound();
+            speakText("¡Hola, explorador o exploradora! Bienvenido a nuestra nave espacial. En el universo matemático, la letra equis es un número secreto escondido. Escribe tu nombre y presiona despegar para comenzar.");
+        }
+
+        function speakCurrentExercise() {
+            playClickSound();
+            const ex = state.exercises[state.currentIndex];
+            if (!ex) return;
+            speakText(`${ex.story}. La ecuación es: ${ex.spokenEquation}. ¿Cuánto vale equis?`);
+        }
+
+        function speakFinalResults() {
+            playClickSound();
+            const text = document.getElementById('final-message').textContent;
+            speakText(`¡Felicidades ${state.playerName}! Obtuviste ${state.score} puntos. ${text}`);
+        }
+
+        // ==========================================
+        // GENERADOR DINÁMICO DE 5 EJERCICIOS PROGRESIVOS
+        // ==========================================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateExercises() {
+            const list = [];
+
+            // --- EJERCICIO 1: MUY SENCILLO (Suma simple con números pequeños: X + a = b) ---
+            const x1 = randInt(2, 6);
+            const a1 = randInt(2, 5);
+            const b1 = x1 + a1;
+            list.push({
+                levelName: 'Planeta 1 de 5 • Nivel 1: Muy Sencillo ⭐',
+                badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+                boxGradient: 'from-emerald-50 via-teal-50 to-cyan-50 border-emerald-300',
+                emoji: '🪐',
+                story: `En el Planeta Verde encontramos una caja misteriosa (X) y ${a1} estrellas brillantes. En total hay ${b1} estrellas.`,
+                equationHTML: `<span class="text-rose-600 bg-rose-100 px-3 rounded-xl border-2 border-rose-300">X</span> + ${a1} = ${b1}`,
+                equationPlain: `X + ${a1} = ${b1}`,
+                spokenEquation: `equis más ${a1} es igual a ${b1}`,
+                answer: x1,
+                hintText: `Si a X le sumamos ${a1} y nos da ${b1}, podemos restar ${b1} menos ${a1} para saber qué hay dentro de X.`,
+                visualHTML: `<span>📦 (X)</span> + <span>${'⭐'.repeat(a1)} (${a1})</span> = <span>${'⭐'.repeat(b1)} (${b1})</span>`,
+                stepExplanation: `Porque ${x1} + ${a1} = ${b1} (o restando ${b1} - ${a1} = ${x1}).`
+            });
+
+            // --- EJERCICIO 2: SENCILLO (Resta simple: X - a = b) ---
+            const a2 = randInt(3, 7);
+            const b2 = randInt(4, 8);
+            const x2 = a2 + b2;
+            list.push({
+                levelName: 'Planeta 2 de 5 • Nivel 2: Sencillo ⭐⭐',
+                badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
+                boxGradient: 'from-sky-50 via-blue-50 to-indigo-50 border-sky-300',
+                emoji: '🌙',
+                story: `El robot Tito tenía X baterías espaciales, usó ${a2} para encender los motores y le quedaron ${b2}.`,
+                equationHTML: `<span class="text-rose-600 bg-rose-100 px-3 rounded-xl border-2 border-rose-300">X</span> - ${a2} = ${b2}`,
+                equationPlain: `X - ${a2} = ${b2}`,
+                spokenEquation: `equis menos ${a2} es igual a ${b2}`,
+                answer: x2,
+                hintText: `Para saber cuántas baterías tenía Tito al principio, junta las ${a2} que usó con las ${b2} que le quedaron (suma ${b2} + ${a2}).`,
+                visualHTML: `<span>🔋 Total (X)</span> ➡️ Gastó ${a2} 🔋 y quedan ${b2} 🔋 ➡️ ¡Suma ${b2} + ${a2}!`,
+                stepExplanation: `Porque si juntamos lo que gastó y lo que quedó: ${b2} + ${a2} = ${x2}.`
+            });
+
+            // --- EJERCICIO 3: INTERMEDIO (Incógnita restando o suma de 2 cifras: a - X = b) ---
+            const x3 = randInt(5, 11);
+            const b3 = randInt(6, 12);
+            const a3 = x3 + b3;
+            list.push({
+                levelName: 'Planeta 3 de 5 • Nivel 3: Intermedio ⭐⭐⭐',
+                badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
+                boxGradient: 'from-amber-50 via-yellow-50 to-orange-50 border-amber-300',
+                emoji: '☄️',
+                story: `Había ${a3} meteoritos flotando. Un escudo láser desintegró X meteoritos y quedaron ${b3}.`,
+                equationHTML: `${a3} - <span class="text-rose-600 bg-rose-100 px-3 rounded-xl border-2 border-rose-300">X</span> = ${b3}`,
+                equationPlain: `${a3} - X = ${b3}`,
+                spokenEquation: `${a3} menos equis es igual a ${b3}`,
+                answer: x3,
+                hintText: `Tenías ${a3} y quedaron ${b3}. ¿Cuánto falta desde ${b3} para llegar a ${a3}? Puedes restar ${a3} menos ${b3}.`,
+                visualHTML: `<span>De ${a3} ☄️ quitas X y quedan ${b3} ☄️</span> ➡️ <span>Calcula: ${a3} - ${b3}</span>`,
+                stepExplanation: `Porque ${a3} - ${x3} = ${b3}.`
+            });
+
+            // --- EJERCICIO 4: DESAFIANTE (Multiplicación con incógnita: 2X = b o 3X = b) ---
+            const mult = randInt(2, 3);
+            const x4 = randInt(4, 8);
+            const b4 = mult * x4;
+            const multWord = mult === 2 ? 'dos cajas iguales (2X)' : 'tres cajas iguales (3X)';
+            list.push({
+                levelName: 'Planeta 4 de 5 • Nivel 4: Desafiante ⭐⭐⭐⭐',
+                badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+                boxGradient: 'from-purple-50 via-fuchsia-50 to-pink-50 border-purple-300',
+                emoji: '🛸',
+                story: `Tenemos ${multWord} con la misma cantidad de gemas en cada una. En total hay ${b4} gemas.`,
+                equationHTML: `${mult}<span class="text-rose-600 bg-rose-100 px-3 rounded-xl border-2 border-rose-300">X</span> = ${b4}`,
+                equationPlain: `${mult}X = ${b4}`,
+                spokenEquation: `${mult} equis es igual a ${b4}`,
+                answer: x4,
+                hintText: `${mult}X significa ${mult} veces X. Reparte las ${b4} gemas en ${mult} grupos iguales (${b4} dividido entre ${mult}).`,
+                visualHTML: `<span>${'📦 '.repeat(mult)} (${mult} cajas iguales) = ${b4} 💎</span> ➡️ <span>${b4} ÷ ${mult}</span>`,
+                stepExplanation: `Porque ${mult} × ${x4} = ${b4}. Cada caja tiene ${x4} gemas.`
+            });
+
+            // --- EJERCICIO 5: MAYOR DIFICULTAD (Ecuación combinada de dos pasos: 2X + a = b o 3X - a = b) ---
+            const x5 = randInt(3, 7);
+            const a5 = randInt(2, 6);
+            const b5 = 2 * x5 + a5;
+            list.push({
+                levelName: 'Planeta 5 de 5 • Nivel 5: ¡Mayor Dificultad! 👑',
+                badgeColor: 'bg-rose-100 text-rose-800 border-rose-300',
+                boxGradient: 'from-rose-50 via-orange-50 to-amber-50 border-rose-400',
+                emoji: '👑',
+                story: `¡Gran reto final! Dos cofres secretos iguales (2X) más ${a5} monedas sueltas suman ${b5} monedas de oro.`,
+                equationHTML: `2<span class="text-rose-600 bg-rose-100 px-3 rounded-xl border-2 border-rose-300">X</span> + ${a5} = ${b5}`,
+                equationPlain: `2X + ${a5} = ${b5}`,
+                spokenEquation: `dos equis más ${a5} es igual a ${b5}`,
+                answer: x5,
+                hintText: `Paso 1: Quita las ${a5} monedas sueltas (${b5} - ${a5} = ${b5 - a5}). Paso 2: Reparte esas ${b5 - a5} monedas entre los 2 cofres iguales.`,
+                visualHTML: `<span>📦 + 📦 + ${'🪙'.repeat(a5)} = ${b5} 🪙</span> ➡️ <span>Primero ${b5} - ${a5} = ${b5 - a5}, luego divide entre 2</span>`,
+                stepExplanation: `Porque 2 × ${x5} = ${2 * x5}, y ${2 * x5} + ${a5} = ${b5}.`
+            });
+
+            return list;
+        }
+
+        // ==========================================
+        // FUNCIONES DEL TECLADO NUMÉRICO LÚDICO
+        // ==========================================
+        function appendDigit(digit) {
+            if (state.solvedCurrent) return;
+            playClickSound();
+            const ansInput = document.getElementById('answer-input');
+            if (ansInput.value.length < 3) {
+                ansInput.value += digit;
+            }
+        }
+
+        function clearDigit() {
+            if (state.solvedCurrent) return;
+            playClickSound();
+            const ansInput = document.getElementById('answer-input');
+            ansInput.value = ansInput.value.slice(0, -1);
+        }
+
+        function clearAllDigits() {
+            if (state.solvedCurrent) return;
+            playClickSound();
+            const ansInput = document.getElementById('answer-input');
+            ansInput.value = '';
+        }
+
+        // ==========================================
+        // FLUJO DE PANTALLAS Y LÓGICA DEL JUEGO
+        // ==========================================
+        function startGame(event) {
+            event.preventDefault();
+            const input = document.getElementById('player-name');
+            const nameError = document.getElementById('name-error');
+            const nameVal = input.value.trim();
+
+            if (!nameVal) {
+                nameError.classList.remove('hidden');
+                input.classList.add('animate-shake');
+                setTimeout(() => input.classList.remove('animate-shake'), 400);
+                return;
+            }
+
+            nameError.classList.add('hidden');
+            initAudio();
+            playClickSound();
+
+            state.playerName = nameVal;
+            state.currentIndex = 0;
+            state.score = 0;
+            state.history = [];
+            state.exercises = generateExercises();
+
+            document.getElementById('display-name').textContent = state.playerName;
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            renderExercise();
+        }
+
+        function renderProgressStars() {
+            const container = document.getElementById('progress-stars');
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const span = document.createElement('span');
+                span.className = 'w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-display font-bold text-sm transition-all ';
+                if (i < state.currentIndex) {
+                    span.className += 'bg-emerald-500 text-white shadow-sm';
+                    span.textContent = '✓';
+                } else if (i === state.currentIndex) {
+                    span.className += 'bg-amber-400 text-indigo-950 ring-3 ring-amber-200 scale-110';
+                    span.textContent = i + 1;
+                } else {
+                    span.className += 'bg-slate-200 text-slate-500';
+                    span.textContent = i + 1;
+                }
+                container.appendChild(span);
+            }
+        }
+
+        function renderExercise() {
+            const ex = state.exercises[state.currentIndex];
+            state.attemptsCurrent = 0;
+            state.hintUsedCurrent = false;
+            state.solvedCurrent = false;
+
+            renderProgressStars();
+            document.getElementById('score-display').textContent = state.score;
+            
+            const levelBadge = document.getElementById('level-badge');
+            levelBadge.textContent = ex.levelName;
+            levelBadge.className = `font-display font-bold px-4 py-1.5 rounded-full text-sm sm:text-base border ${ex.badgeColor}`;
+
+            const eqBox = document.getElementById('equation-box');
+            eqBox.className = `bg-gradient-to-br ${ex.boxGradient} border-4 rounded-3xl p-6 sm:p-8 text-center mb-5 shadow-inner relative transition-colors duration-500`;
+
+            document.getElementById('story-emoji').textContent = ex.emoji;
+            document.getElementById('story-text').textContent = ex.story;
+            document.getElementById('equation-display').innerHTML = ex.equationHTML;
+
+            // Reiniciar pistas
+            document.getElementById('hint-container').classList.add('hidden');
+            document.getElementById('hint-text').textContent = ex.hintText;
+            document.getElementById('visual-aid').innerHTML = ex.visualHTML;
+            document.getElementById('hint-btn').classList.remove('hidden');
+
+            // Reiniciar input y botones
+            const ansInput = document.getElementById('answer-input');
+            ansInput.value = '';
+            ansInput.disabled = false;
+            ansInput.focus();
+
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.disabled = false;
+            checkBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            // Ocultar caja de feedback
+            const fbBox = document.getElementById('feedback-box');
+            fbBox.classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            // Leer ejercicio automáticamente al cargar
+            setTimeout(() => {
+                speakText(`Planeta ${state.currentIndex + 1}. ${ex.story}. ${ex.spokenEquation}`);
+            }, 350);
+        }
+
+        function showHint() {
+            playClickSound();
+            state.hintUsedCurrent = true;
+            document.getElementById('hint-container').classList.remove('hidden');
+            document.getElementById('hint-btn').classList.add('hidden');
+            const ex = state.exercises[state.currentIndex];
+            speakText(`Pista: ${ex.hintText}`);
+        }
+
+        function checkAnswer() {
+            if (state.solvedCurrent) return;
+
+            const ansInput = document.getElementById('answer-input');
+            const userVal = parseInt(ansInput.value, 10);
+            const ex = state.exercises[state.currentIndex];
+
+            if (isNaN(userVal)) {
+                ansInput.classList.add('animate-shake');
+                setTimeout(() => ansInput.classList.remove('animate-shake'), 400);
+                speakText("Escribe un número en el cuadro para comprobar tu respuesta.");
+                return;
+            }
+
+            state.attemptsCurrent++;
+            const fbBox = document.getElementById('feedback-box');
+            const fbEmoji = document.getElementById('feedback-emoji');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbMsg = document.getElementById('feedback-message');
+            const nextBtn = document.getElementById('next-btn');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-amber-50', 'border-amber-400', 'text-amber-900', 'bg-sky-50', 'border-sky-400', 'text-sky-900');
+
+            if (userVal === ex.answer) {
+                // ¡RESPUESTA CORRECTA!
+                state.solvedCurrent = true;
+                playSuccessSound();
+
+                // Calcular puntos (20 pts base, 15 si usó pista o 2do intento)
+                const earned = (state.attemptsCurrent === 1 && !state.hintUsedCurrent) ? 20 : 15;
+                state.score += earned;
+                document.getElementById('score-display').textContent = state.score;
+
+                state.history.push({
+                    equation: ex.equationPlain,
+                    answer: ex.answer,
+                    correctFirstTry: state.attemptsCurrent === 1
+                });
+
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                fbEmoji.textContent = '🎉';
+                fbTitle.textContent = `¡Genial, ${state.playerName}! (+${earned} puntos)`;
+                fbMsg.textContent = `¡Correcto! X = ${ex.answer}. ${ex.stepExplanation}`;
+
+                ansInput.disabled = true;
+                const checkBtn = document.getElementById('check-btn');
+                checkBtn.disabled = true;
+                checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                document.getElementById('hint-btn').classList.add('hidden');
+
+                const nextBtnText = document.getElementById('next-btn-text');
+                nextBtnText.textContent = state.currentIndex < 4 ? 'Siguiente Planeta' : '¡Ver mi Medalla!';
+                nextBtn.classList.remove('hidden');
+
+                speakText(`¡Excelente ${state.playerName}! Equis es igual a ${ex.answer}. ${ex.stepExplanation}`);
+
+            } else {
+                // RESPUESTA INCORRECTA (Retroalimentación educativa sin desanimar)
+                playErrorSound();
+                ansInput.classList.add('animate-shake');
+                setTimeout(() => ansInput.classList.remove('animate-shake'), 400);
+
+                if (state.attemptsCurrent === 1) {
+                    // Primer fallo: mostrar pista automáticamente y animar a reintentar
+                    fbBox.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-900');
+                    fbEmoji.textContent = '🤔';
+                    fbTitle.textContent = `¡Casi lo tienes, ${state.playerName}! Inténtalo una vez más`;
+                    fbMsg.textContent = `Si X fuera ${userVal}, no se cumpliría la igualdad. Mira la pista visual arriba y vuelve a probar.`;
+                    
+                    // Mostrar pista automáticamente para ayudar
+                    document.getElementById('hint-container').classList.remove('hidden');
+                    document.getElementById('hint-btn').classList.add('hidden');
+                    ansInput.value = '';
+                    ansInput.focus();
+
+                    speakText(`¡Casi lo tienes! Mira la pista visual en pantalla y vuelve a intentarlo.`);
+                } else {
+                    // Segundo fallo: explicar paso a paso amigablemente y permitir avanzar
+                    state.solvedCurrent = true;
+                    state.history.push({
+                        equation: ex.equationPlain,
+                        answer: ex.answer,
+                        correctFirstTry: false
+                    });
+
+                    fbBox.classList.add('bg-sky-50', 'border-sky-400', 'text-sky-900');
+                    fbEmoji.textContent = '💡';
+                    fbTitle.textContent = `¡Buen esfuerzo! Descubramos el secreto juntos`;
+                    fbMsg.textContent = `El valor correcto era X = ${ex.answer}. ${ex.stepExplanation} ¡Sigamos explorando!`;
+
+                    ansInput.value = ex.answer;
+                    ansInput.disabled = true;
+                    const checkBtn = document.getElementById('check-btn');
+                    checkBtn.disabled = true;
+                    checkBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                    const nextBtnText = document.getElementById('next-btn-text');
+                    nextBtnText.textContent = state.currentIndex < 4 ? 'Siguiente Planeta' : '¡Ver mi Medalla!';
+                    nextBtn.classList.remove('hidden');
+
+                    speakText(`Buen esfuerzo. El valor correcto era equis igual a ${ex.answer}. ${ex.stepExplanation}`);
+                }
+            }
+        }
+
+        function nextExercise() {
+            playClickSound();
+            state.currentIndex++;
+            if (state.currentIndex < 5) {
+                renderExercise();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        // ==========================================
+        // PANTALLA DE RESULTADOS Y CONFETI
+        // ==========================================
+        function showFinalResults() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            playFanfareSound();
+            launchConfetti();
+
+            const correctCount = state.history.filter(h => h.correctFirstTry).length;
+            document.getElementById('final-player-name').textContent = state.playerName;
+            document.getElementById('final-score').textContent = `${state.score} pts`;
+            document.getElementById('final-correct-count').textContent = `${correctCount} / 5`;
+
+            // Definir medalla según puntaje
+            const medalEmoji = document.getElementById('final-medal-emoji');
+            const rankBadge = document.getElementById('final-rank-badge');
+            const finalMsg = document.getElementById('final-message');
+
+            if (state.score >= 90) {
+                medalEmoji.textContent = '🏆';
+                rankBadge.textContent = '🥇 ¡Gran Maestro Galáctico de las Ecuaciones!';
+                finalMsg.textContent = '¡Increíble! Resolviste los misterios de la X con una puntería estelar. ¡Eres un genio matemático!';
+            } else if (state.score >= 60) {
+                medalEmoji.textContent = '🥈';
+                rankBadge.textContent = '🚀 ¡Comandante Experto del Espacio!';
+                finalMsg.textContent = '¡Muy bien hecho! Demostraste gran habilidad para encontrar el valor escondido de la X.';
+            } else {
+                medalEmoji.textContent = '🌟';
+                rankBadge.textContent = '🧑‍🚀 ¡Explorador Valiente de los Números!';
+                finalMsg.textContent = '¡Felicidades por completar toda la misión! Cada práctica te hace más fuerte en matemáticas.';
+            }
+
+            // Llenar lista resumen
+            const summaryList = document.getElementById('summary-list');
+            summaryList.innerHTML = '';
+            state.history.forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 shadow-xs';
+                li.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="bg-indigo-100 text-indigo-800 font-bold w-7 h-7 rounded-full flex items-center justify-center text-sm">${idx + 1}</span>
+                        <span class="font-display font-bold text-slate-800 text-base sm:text-lg">${item.equation}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-lg border border-rose-200">X = ${item.answer}</span>
+                        <span class="text-xl">${item.correctFirstTry ? '⭐' : '💡'}</span>
+                    </div>
+                `;
+                summaryList.appendChild(li);
+            });
+
+            setTimeout(() => speakFinalResults(), 500);
+        }
+
+        function launchConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function restartGame() {
+            playClickSound();
+            state.currentIndex = 0;
+            state.score = 0;
+            state.history = [];
+            state.exercises = generateExercises();
+
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            renderExercise();
+        }
+
+        // Precargar voces del navegador
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+    </script>
+</body>
+</html>
